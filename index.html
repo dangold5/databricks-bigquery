@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Databricks — BigQuery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Teal palette */
+    --dk-teal:#00A19A;
+    --dk-deep:#00615C;
+    --dk-aqua:#1FDFD5;
+    --dk-tint:#E6F7F6;
+    --dk-night:#0E2E2C;
+    --dk-night-2:#0A2321;
+    --ink:#3B3D3E;
+    --muted:#6B7280;
+    --bg:#F5F8F8;
+    --card:#FFFFFF;
+    --line:#E3EBEA;
+    --warn:#B45309;
+    --warn-bg:#FEF6E7;
+    --risk:#BE123C;
+    --risk-bg:#FDECEF;
+    --shadow:0 1px 2px rgba(14,46,44,.05),0 8px 24px rgba(14,46,44,.07);
+    --shadow-lg:0 12px 40px rgba(14,46,44,.14);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{
+    font-family:'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.6;font-size:15px;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Space Grotesk','DM Sans',sans-serif;letter-spacing:-.015em;font-weight:500}
+  a{color:inherit}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+  .content-wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+
+  /* ---------- NAV ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(14,46,44,.93);
+    backdrop-filter:saturate(140%) blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav-in{display:flex;align-items:center;justify-content:center;gap:16px;height:56px}
+  .nav-brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:500;font-family:'Space Grotesk';white-space:nowrap;font-size:13.5px}
+  .nav-dot{width:20px;height:20px;background:var(--dk-teal);border-radius:6px;display:inline-block;flex:0 0 auto;box-shadow:0 0 0 4px rgba(0,161,154,.2)}
+  .nav-links{display:flex;gap:1px;flex-wrap:wrap;justify-content:center}
+  .nav-links a{color:#BFD3D1;text-decoration:none;font-size:12.5px;padding:6px 9px;border-radius:9px;white-space:nowrap;transition:.18s}
+  .nav-links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .nav-links .sep{width:1px;background:rgba(255,255,255,.15);margin:6px 6px}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:radial-gradient(1100px 480px at 82% -10%,rgba(0,161,154,.38),transparent 60%),
+               linear-gradient(160deg,var(--dk-night) 0%,var(--dk-night-2) 100%);
+    color:#fff;padding:64px 0 86px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(560px 280px at 10% 110%,rgba(31,223,213,.14),transparent 60%)}
+  .hero .wrap{position:relative;z-index:2;max-width:920px}
+  .prepared{font-size:14px;color:#CFE0DE;margin-bottom:22px}
+  .eyebrow{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    padding:5px 13px;border-radius:999px;font-size:12.5px;color:#E3EFEE;margin-bottom:20px}
+  .hero h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin-bottom:14px}
+  .hero .sub{font-size:clamp(16px,2vw,19px);color:#D3E4E2}
+  .hero-cta{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:500;
+    padding:11px 20px;border-radius:11px;font-size:14.5px;transition:.2s;cursor:pointer;border:none;font-family:inherit}
+  .btn-primary{background:var(--dk-teal);color:#fff;box-shadow:0 8px 24px rgba(0,161,154,.35)}
+  .btn-primary:hover{background:var(--dk-deep);transform:translateY(-1px)}
+  .btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}
+  .btn-ghost:hover{background:rgba(255,255,255,.15)}
+  .intro-box{margin-top:32px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-left:4px solid var(--dk-aqua);border-radius:13px;padding:16px 20px;max-width:800px}
+  .intro-box p{color:#E3EFEE;font-size:15px}
+
+  /* ---------- OVERVIEW STRIP ---------- */
+  .overview{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px 24px;margin-top:-44px;position:relative;z-index:5}
+  .overview h3{font-size:16px;margin-bottom:12px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .tile{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#FBFDFD;text-decoration:none;display:block;transition:.18s}
+  a.tile:hover{border-color:var(--dk-teal);background:#fff}
+  .tile .k{font-family:'Space Grotesk';font-size:13px;color:var(--dk-teal)}
+  .tile .q{font-family:'Space Grotesk';font-size:17px;color:var(--dk-night);line-height:1.3;margin-top:2px}
+  .tile .a{font-size:13.5px;color:var(--muted);margin-top:6px}
+  .tile .n{font-family:'Space Grotesk';font-size:30px;color:var(--dk-deep);line-height:1.1}
+  .tile .who{font-size:13.5px;color:var(--muted);margin-top:4px}
+
+  /* ---------- PART HEADINGS ---------- */
+  .part{margin:48px 0 4px;display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .part .lbl{font-family:'Space Grotesk';font-size:12.5px;color:var(--dk-teal);text-transform:uppercase;letter-spacing:.08em}
+  .part h2{font-size:24px;color:var(--dk-night)}
+  .part-lead{color:var(--muted);font-size:15px;margin-top:10px;max-width:780px}
+
+  /* ---------- SECTIONS / CARDS ---------- */
+  section.block{padding:24px 0 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;transition:.25s}
+  .card:hover{box-shadow:var(--shadow-lg)}
+  .card-head{display:flex;gap:14px;padding:20px 24px 16px;align-items:flex-start}
+  .num-badge{font-size:12px;font-weight:500;color:#fff;background:var(--dk-deep);border-radius:8px;
+    padding:3px 9px;font-family:'Space Grotesk';flex:0 0 auto;margin-top:3px}
+  .num-badge.alt{background:var(--dk-teal)}
+  .card h3{font-size:19px;color:var(--dk-night)}
+  .card .tagline{color:var(--muted);font-size:15px;margin-top:3px}
+  .card-text{padding:0 24px 18px;font-size:15px}
+  .card-text p + p{margin-top:8px}
+  .card-text > * + .benefit,.card-text > * + .note,.card-text > * + table{margin-top:14px}
+
+  .diagram{margin:4px 0 6px;border:1px solid var(--line);border-radius:12px;background:#FBFDFD;padding:10px}
+  .diagram svg{display:block;width:100%;height:auto}
+  .diagram svg text{font-family:'DM Sans',system-ui,sans-serif}
+  .caption{font-size:13px;color:var(--muted);margin-top:8px}
+
+  .toggle{margin:0 24px 20px;width:calc(100% - 48px);background:#F6FAFA;border:1px solid var(--line);
+    border-radius:11px;padding:11px 15px;display:flex;align-items:center;gap:10px;cursor:pointer;
+    font-size:14px;color:var(--ink);transition:.18s;font-family:inherit;text-align:left}
+  .toggle:hover{background:var(--dk-tint);border-color:#cfe5e3}
+  .toggle .chev{transition:transform .25s;font-size:11px;color:var(--muted)}
+  .toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .panel{max-height:0;overflow:hidden;transition:max-height .4s ease;padding:0 24px}
+  .panel-in{padding:0 0 22px}
+
+  ol.steps{list-style:none;counter-reset:step;display:grid;gap:10px}
+  ol.steps li{counter-increment:step;position:relative;padding:11px 14px 11px 46px;background:#FBFDFD;
+    border:1px solid var(--line);border-radius:10px;font-size:14.5px}
+  ol.steps li:before{content:counter(step);position:absolute;left:12px;top:10px;width:24px;height:24px;
+    background:var(--dk-teal);color:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    font-size:12.5px;font-family:'Space Grotesk'}
+  ul.plain{list-style:none;display:grid;gap:8px}
+  ul.plain li{padding-left:18px;position:relative;font-size:14.5px}
+  ul.plain li:before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:2px;background:var(--dk-teal)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#FBFDFD}
+  .opt h4{font-family:'Space Grotesk';font-weight:500;font-size:15.5px;color:var(--dk-night);margin-bottom:6px}
+  .opt ul.plain li{font-size:14px}
+
+  code{background:#EDF4F3;color:var(--dk-deep);padding:1px 6px;border-radius:5px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .code-block{background:var(--dk-night-2);color:#8FF0E8;border-radius:11px;padding:15px 18px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.65;overflow-x:auto;margin-top:14px;white-space:pre}
+  .code-block .c{color:#6FA8A3}
+
+  .benefit{background:var(--dk-tint);border:1px solid #BFE6E3;border-radius:11px;padding:12px 16px;font-size:14.5px}
+  .benefit .lbl{color:var(--dk-deep);font-weight:600}
+  .note{margin-top:12px;background:#F6F8F8;border:1px solid var(--line);border-radius:11px;padding:11px 16px;font-size:13.5px;color:var(--muted)}
+
+  .tbl-wrap{overflow-x:auto}
+  table.cov{width:100%;border-collapse:collapse;font-size:14px}
+  table.cov th{text-align:left;font-weight:500;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:bottom}
+  table.cov td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.cov tr:last-child td{border-bottom:none}
+  table.cmp th:first-child,table.cmp td:first-child{color:var(--muted);width:150px}
+  table.cmp th.rec{color:var(--dk-deep)}
+  table.cmp td.rec{background:#F3FBFA}
+  .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+  .pill.yes{background:var(--dk-tint);color:var(--dk-deep)}
+  .pill.cond{background:var(--warn-bg);color:var(--warn)}
+  .pill.no{background:var(--risk-bg);color:var(--risk)}
+
+  .refs{margin-top:16px}
+  .refs .t-label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+  .refs a{display:inline-block;text-decoration:none;font-size:13px;color:var(--dk-deep);background:#F2F7F7;
+    border:1px solid var(--line);padding:6px 11px;border-radius:9px;margin:0 6px 6px 0;transition:.18s}
+  .refs a:hover{background:#fff;border-color:var(--dk-teal)}
+
+  /* ---------- RECOMMENDATION ---------- */
+  .reco{margin-top:24px;background:linear-gradient(135deg,var(--dk-deep),#00807A);color:#fff;border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow)}
+  .reco h3{font-size:19px;color:#fff;margin-bottom:8px}
+  .reco p{color:#DDF3F1;font-size:15px}
+  .reco p + p{margin-top:8px}
+  .reco .qs{margin-top:14px;border-top:1px solid rgba(255,255,255,.2);padding-top:12px}
+  .reco .qs .t{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#A9E3DF;margin-bottom:6px}
+  .reco ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+  .reco li{font-size:14px;color:#EAF8F7;padding-left:14px;position:relative}
+  .reco li:before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:2px;background:var(--dk-aqua)}
+
+  /* ---------- TO CONFIRM ---------- */
+  .reserves{background:var(--dk-night);color:#fff;padding:38px 0;margin-top:40px;border-radius:22px}
+  .reserves .wrap{max-width:920px}
+  .reserves h2{font-size:22px;color:#fff}
+  .reserves p.lead{color:#B6CCCA;margin-top:6px;font-size:15px;max-width:680px}
+  .reserves ul{list-style:none;margin-top:18px;display:grid;gap:9px}
+  .reserves li{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:12px 16px;font-size:14px;color:#D6E6E4}
+  .reserves li span{color:#fff}
+
+  /* ---------- FOOTER ---------- */
+  footer{padding:44px 0 56px;text-align:center}
+  .foot-cta{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px;max-width:620px;margin:0 auto}
+  .foot-logo{display:inline-flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-size:18px;color:var(--dk-night);margin-bottom:12px}
+  .foot-cta p{color:var(--muted);font-size:15px;max-width:460px;margin:0 auto}
+  .foot-cta .small{font-size:12.5px;color:#9AAEAC;margin-top:12px}
+
+  @media(max-width:760px){
+    .nav-brand span.full{display:none}
+    .nav-links .sep{display:none}
+    .tiles,.two,.reco ul{grid-template-columns:1fr}
+    .hero{padding:48px 0 80px}
+    .reserves{border-radius:0}
+    table.cov:not(.cmp) th:nth-child(3),table.cov:not(.cmp) td:nth-child(3){display:none}
+  }
+  @media print{
+    nav,.hero-cta,.toggle{display:none}
+    .panel{max-height:none!important}
+    .card{break-inside:avoid;box-shadow:none}
+  }
+
+  /* ---------- ADDITIONS ---------- */
+  .tiles.tiles-4{grid-template-columns:repeat(4,1fr)}
+  .tiles-4 .n{font-size:24px}
+  table.cov td a{color:var(--dk-deep);font-weight:500;text-decoration:none}
+  table.cov td a:hover{text-decoration:underline}
+  .card-text a{color:var(--dk-deep)}
+  @media(max-width:760px){.tiles.tiles-4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <div class="nav-brand"><span class="nav-dot"></span><span class="full">Databricks · <span data-cfg="customer">Your company</span></span></div>
+    <div class="nav-links">
+      <a href="#connect">Connect</a>
+      <a href="#define">Define</a>
+      <a href="#serve">Serve</a>
+      <a href="#cost">Cost</a>
+      <span class="sep"></span>
+      <a href="#plan">Test plan</a>
+      <a href="#t-connect">Tests 01–07</a>
+      <a href="#coverage">Federated or copied</a>
+      <a href="#confirm">To confirm</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="prepared">Prepared for <span data-cfg="for">your data, platform and security teams</span> · <span data-cfg="customer">Your company</span></p>
+    <div class="eyebrow">POC · BigQuery, Unity Catalog and Genie</div>
+    <h1>Keep BigQuery. Add one governed layer on top.</h1>
+    <p class="sub">How Databricks reaches your BigQuery data, where your business definitions live, and how a POC proves it on your own data</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#connect">Start with the decisions</a>
+      <button class="btn btn-ghost" id="expandAll">Expand all details</button>
+    </div>
+    <div class="intro-box">
+      <p>Your data lives in BigQuery, often transformed by dbt and served to a BI tool. A POC needn't move any of that. It tests whether one governed layer on top of BigQuery can give business users trusted answers in their own language, with the same figures in Genie, your BI tool and Excel, at a cost you can predict. It comes down to three decisions. Whichever path the data takes, Unity Catalog governs who sees what.</p>
+    </div>
+  </div>
+</header>
+
+<div class="content-wrap">
+
+  <div class="overview">
+    <h3>Three decisions</h3>
+    <div class="tiles">
+      <a class="tile" href="#connect"><div class="k">1 · Connect</div><div class="q">How does Databricks reach BigQuery?</div><div class="a">Query it in place (federation), or copy tables to Delta, decided table by table</div></a>
+      <a class="tile" href="#define"><div class="k">2 · Define</div><div class="q">Where do business definitions live?</div><div class="a">In Unity Catalog: descriptions, metric views, and the Genie agent's instructions</div></a>
+      <a class="tile" href="#serve"><div class="k">3 · Serve</div><div class="q">How do people use the answers?</div><div class="a">Genie in your users' language, BI tools and Excel on the same metric view, alerts on the KPI</div></a>
+    </div>
+  </div>
+
+  <!-- ===================== PART 1: DECISIONS ===================== -->
+  <div class="part"><span class="lbl">Part 1</span><h2>The decisions</h2></div>
+
+  <section class="block" id="connect">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge alt">1</span>
+        <div><h3>Connect BigQuery: query in place, or copy</h3><p class="tagline">Two paths, which can coexist table by table</p></div>
+      </div>
+      <div class="card-text">
+        <div class="diagram">
+          <svg viewBox="0 0 960 330" role="img" aria-label="Federation to BigQuery compared with copying tables to Delta">
+            <defs>
+              <marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00A19A"/></marker>
+            </defs>
+            <!-- federation -->
+            <rect x="16" y="14" width="452" height="302" rx="14" fill="#fff" stroke="#E3EBEA"/>
+            <text x="38" y="44" font-size="15.5" fill="#0E2E2C">Federation</text>
+            <text x="38" y="62" font-size="11.5" fill="#6B7280">the data stays in BigQuery; each query reads it there</text>
+            <rect x="48" y="80" width="388" height="46" rx="10" fill="#fff" stroke="#C9D8D6"/>
+            <text x="242" y="101" font-size="12.5" fill="#0E2E2C" text-anchor="middle">BigQuery</text>
+            <text x="242" y="117" font-size="11" fill="#6B7280" text-anchor="middle">your tables, built by dbt, unchanged</text>
+            <rect x="48" y="158" width="388" height="46" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="242" y="179" font-size="12.5" fill="#0E2E2C" text-anchor="middle">Foreign catalog in Unity Catalog</text>
+            <text x="242" y="195" font-size="11" fill="#00615C" text-anchor="middle">datasets appear as schemas · read-only</text>
+            <rect x="48" y="236" width="388" height="46" rx="10" fill="#0E2E2C"/>
+            <text x="242" y="257" font-size="12.5" fill="#fff" text-anchor="middle">Serverless SQL warehouse</text>
+            <text x="242" y="273" font-size="11" fill="#BFE6E3" text-anchor="middle">Genie · dashboards · BI tools · Excel</text>
+            <line x1="242" y1="126" x2="242" y2="154" stroke="#00A19A" stroke-width="2" marker-end="url(#arr1)"/>
+            <text x="252" y="144" font-size="10.5" fill="#6B7280">BigQuery Storage API, at query time</text>
+            <line x1="242" y1="204" x2="242" y2="232" stroke="#00A19A" stroke-width="2" marker-end="url(#arr1)"/>
+            <text x="242" y="304" font-size="11.5" fill="#6B7280" text-anchor="middle">Always fresh; BigQuery is read on every query</text>
+            <!-- ingestion -->
+            <rect x="492" y="14" width="452" height="302" rx="14" fill="#fff" stroke="#E3EBEA"/>
+            <text x="514" y="44" font-size="15.5" fill="#0E2E2C">Copy to Delta</text>
+            <text x="514" y="62" font-size="11.5" fill="#6B7280">selected tables are copied, then refreshed on a schedule</text>
+            <rect x="524" y="80" width="388" height="46" rx="10" fill="#fff" stroke="#C9D8D6"/>
+            <text x="718" y="101" font-size="12.5" fill="#0E2E2C" text-anchor="middle">BigQuery</text>
+            <text x="718" y="117" font-size="11" fill="#6B7280" text-anchor="middle">read once per refresh</text>
+            <rect x="524" y="158" width="388" height="46" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="718" y="179" font-size="12.5" fill="#0E2E2C" text-anchor="middle">Delta tables in Unity Catalog</text>
+            <text x="718" y="195" font-size="11" fill="#00615C" text-anchor="middle">poc.gold · read and write</text>
+            <rect x="524" y="236" width="388" height="46" rx="10" fill="#0E2E2C"/>
+            <text x="718" y="257" font-size="12.5" fill="#fff" text-anchor="middle">Serverless SQL warehouse</text>
+            <text x="718" y="273" font-size="11" fill="#BFE6E3" text-anchor="middle">Genie · dashboards · BI tools · Excel</text>
+            <line x1="718" y1="126" x2="718" y2="154" stroke="#00A19A" stroke-width="2" marker-end="url(#arr1)"/>
+            <text x="728" y="144" font-size="10.5" fill="#6B7280">CREATE TABLE AS SELECT, scheduled job</text>
+            <line x1="718" y1="204" x2="718" y2="232" stroke="#00A19A" stroke-width="2" marker-end="url(#arr1)"/>
+            <text x="718" y="304" font-size="11.5" fill="#6B7280" text-anchor="middle">Fast and independent of BigQuery; fresh as of the last refresh</text>
+          </svg>
+        </div>
+        <div class="tbl-wrap">
+          <table class="cov cmp">
+            <tr><th></th><th>Federation</th><th>Copy to Delta</th></tr>
+            <tr><td>Where the data lives</td><td>Stays in BigQuery</td><td>A copy in Delta tables. In a serverless workspace, this is default storage hosted by Databricks, outside your Google Cloud project</td></tr>
+            <tr><td>Freshness</td><td>As fresh as BigQuery</td><td>As of the last refresh</td></tr>
+            <tr><td>Writes</td><td>Read-only</td><td>Read and write</td></tr>
+            <tr><td>BigQuery side</td><td>Every query reads through the Storage API. Queries that BigQuery runs first ("materialisation") add BigQuery compute charges</td><td>Read at refresh time only</td></tr>
+            <tr><td>Performance</td><td>Filters and projections are pushed down to BigQuery. Window functions aren't</td><td>Delta on Databricks compute, with no round trip to BigQuery</td></tr>
+            <tr><td>Docs guidance</td><td>Recommended "for ad hoc reporting or proof-of-concept access"</td><td>Suits tables queried often or at volume</td></tr>
+          </table>
+        </div>
+        <div class="note">The two paths coexist. A split worth testing: copy the gold tables that Genie and your BI tool hit most often, and federate the large or rarely queried ones. The ingestion docs list no managed Lakeflow Connect connector for BigQuery, so a copy is a <code>CREATE TABLE AS SELECT</code> over the foreign catalog, scheduled as a job or pipeline.</div>
+        <div class="note">This page assumes a Databricks workspace on Google Cloud, next to the data. Workspaces on AWS and Azure can federate BigQuery too, with the same connection and catalog, but reads then cross clouds.</div>
+        <div class="note">Check column types before you pick tables. A BigQuery table with an <code>INTERVAL</code> column fails to load its schema. <code>BIGNUMERIC</code> defaults to <code>DECIMAL(38,38)</code> unless you set <code>bigNumericDefaultScale</code>. <code>DATETIME</code> becomes a string on Runtime 16.4 to 17.x, and a timestamp from 18.0.</div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/query-federation/bigquery" target="_blank" rel="noopener">Federated queries on BigQuery</a>
+          <a href="https://docs.databricks.com/gcp/en/query-federation/" target="_blank" rel="noopener">Lakehouse Federation</a>
+          <a href="https://docs.databricks.com/gcp/en/ingestion/overview" target="_blank" rel="noopener">Ingestion overview</a>
+          <a href="https://docs.databricks.com/gcp/en/getting-started/starter-journey/infra-setup/create-workspaces/gcp/serverless" target="_blank" rel="noopener">GCP serverless workspace</a>
+        </div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> The connection in SQL</button>
+      <div class="panel"><div class="panel-in">
+        <ol class="steps">
+          <li>In Google Cloud, create a service account for the POC with the BigQuery User and BigQuery Data Viewer roles, limited to the POC datasets, and download its JSON key. Organisation policy sometimes blocks key creation, so check this first.</li>
+          <li>Store the key as a Databricks secret, never as plain text in the connection.</li>
+          <li>Create the connection and the foreign catalog. Your BigQuery datasets appear as schemas.</li>
+          <li>Query in place, then copy the tables you choose into <code>poc.gold</code>.</li>
+        </ol>
+        <pre class="code-block"><span class="c">-- 1. connection, with the key held in a secret</span>
+CREATE CONNECTION bq TYPE bigquery
+OPTIONS (GoogleServiceAccountKeyJson secret('bq_poc', 'sa_key_json'));
+
+<span class="c">-- 2. BigQuery datasets become schemas in Unity Catalog</span>
+CREATE FOREIGN CATALOG IF NOT EXISTS bq
+USING CONNECTION bq
+OPTIONS (dataProjectId '&lt;your-gcp-project&gt;');
+
+<span class="c">-- 3. query in place</span>
+SELECT * FROM bq.&lt;dataset&gt;.&lt;table&gt; LIMIT 10;
+
+<span class="c">-- 4. copy a table to Delta (schedule this as a job for refreshes)</span>
+CREATE OR REPLACE TABLE poc.gold.order_lines AS
+SELECT * FROM bq.&lt;dataset&gt;.&lt;order_lines&gt;
+WHERE order_date &gt;= '2025-01-01';</pre>
+        <div class="note">To make BigQuery run a query before returning results, add <code>WITH ('materializationEnabled' 'true')</code> after the table name, or set <code>forceMaterialization</code> on the catalog (Runtime 16.4 LTS or above). This pushes more work to BigQuery and adds BigQuery compute charges.</div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/query-federation/bigquery" target="_blank" rel="noopener">Connection options and type mapping</a>
+          <a href="https://docs.databricks.com/gcp/en/security/secrets/" target="_blank" rel="noopener">Secrets</a>
+        </div>
+      </div></div>
+    </article>
+  </section>
+
+  <section class="block" id="define">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge alt">2</span>
+        <div><h3>Where your business definitions live</h3><p class="tagline">Genie doesn't read one context file. Each kind of context has its own place in Unity Catalog</p></div>
+      </div>
+      <div class="card-text">
+        <div class="diagram">
+          <svg viewBox="0 0 960 200" role="img" aria-label="Layers of business context, from BigQuery descriptions to the Genie agent">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00A19A"/></marker>
+            </defs>
+            <rect x="16" y="40" width="160" height="96" rx="12" fill="#fff" stroke="#C9D8D6"/>
+            <text x="96" y="72" font-size="13.5" fill="#0E2E2C" text-anchor="middle">BigQuery</text>
+            <text x="96" y="92" font-size="11" fill="#6B7280" text-anchor="middle">existing table and</text>
+            <text x="96" y="107" font-size="11" fill="#6B7280" text-anchor="middle">column descriptions</text>
+            <rect x="206" y="40" width="168" height="96" rx="12" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="290" y="72" font-size="13.5" fill="#0E2E2C" text-anchor="middle">UC comments</text>
+            <text x="290" y="92" font-size="11" fill="#00615C" text-anchor="middle">tables, columns, codes</text>
+            <text x="290" y="107" font-size="11" fill="#00615C" text-anchor="middle">AI drafts, you correct</text>
+            <rect x="404" y="40" width="168" height="96" rx="12" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="488" y="72" font-size="13.5" fill="#0E2E2C" text-anchor="middle">Metric views</text>
+            <text x="488" y="92" font-size="11" fill="#00615C" text-anchor="middle">each KPI defined once</text>
+            <text x="488" y="107" font-size="11" fill="#00615C" text-anchor="middle">synonyms</text>
+            <rect x="602" y="40" width="168" height="96" rx="12" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="686" y="72" font-size="13.5" fill="#0E2E2C" text-anchor="middle">Genie agent</text>
+            <text x="686" y="92" font-size="11" fill="#00615C" text-anchor="middle">instructions, examples</text>
+            <text x="686" y="107" font-size="11" fill="#00615C" text-anchor="middle">test questions</text>
+            <rect x="800" y="40" width="144" height="96" rx="12" fill="#0E2E2C"/>
+            <text x="872" y="72" font-size="13.5" fill="#fff" text-anchor="middle">Business users</text>
+            <text x="872" y="92" font-size="11" fill="#BFE6E3" text-anchor="middle">ask in their language,</text>
+            <text x="872" y="107" font-size="11" fill="#BFE6E3" text-anchor="middle">get one answer</text>
+            <line x1="176" y1="88" x2="202" y2="88" stroke="#00A19A" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="374" y1="88" x2="400" y2="88" stroke="#00A19A" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="572" y1="88" x2="598" y2="88" stroke="#00A19A" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="770" y1="88" x2="796" y2="88" stroke="#00A19A" stroke-width="2" marker-end="url(#arr2)"/>
+            <text x="96" y="166" font-size="11" fill="#6B7280" text-anchor="middle">synced by federation</text>
+            <text x="480" y="166" font-size="11.5" fill="#3B3D3E" text-anchor="middle">Each layer builds on the one before. Start with one domain and a few KPIs</text>
+          </svg>
+        </div>
+        <div class="tbl-wrap">
+          <table class="cov cmp">
+            <tr><th>Context</th><th>Where it lives</th><th>Example: orders and returns</th></tr>
+            <tr><td>Table and column descriptions</td><td>Unity Catalog comments. Genie reads them first. AI can draft them for review</td><td>What each order status code means</td></tr>
+            <tr><td>KPI definitions</td><td>Metric views: defined once, used by Genie, dashboards, SQL, alerts and BI tools</td><td>Returned revenue: refunded amounts for refunded returns, excluding cancelled orders</td></tr>
+            <tr><td>Glossary and synonyms</td><td>Synonyms on metric view fields and measures (up to 10 each); Unity Catalog Pages for wider concepts</td><td>Return rate: "returns percentage", "product return rate"</td></tr>
+            <tr><td>Business rules</td><td>In SQL, as filters in the metric view or the agent. Otherwise, as the agent's text instructions</td><td>Exclude test orders. Use the order date by default</td></tr>
+            <tr><td>Example questions</td><td>Example SQL for the trickier ones. The full set becomes a test set (benchmark) that scores accuracy</td><td>"What was the return rate by category last month?"</td></tr>
+          </table>
+        </div>
+        <div class="note">Users who don't work in English: Genie works in other languages, such as French and Portuguese, but its underlying prompts are in English, and "Genie responses might sometimes appear in English". Write every description, synonym, instruction and test question in your users' language and own words, and tell the agent which language to answer in.</div>
+        <div class="note">Federation can sync BigQuery's existing table and column descriptions into Unity Catalog (Runtime 18.2 or above, or a SQL warehouse on 2026.15 or above), which gives you a head start. Copied tables don't carry descriptions this way, so add or AI-draft them in Unity Catalog.</div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/comments/ai-comments" target="_blank" rel="noopener">AI-generated comments</a>
+          <a href="https://docs.databricks.com/gcp/en/uc-semantics/metric-views/" target="_blank" rel="noopener">Metric views</a>
+          <a href="https://docs.databricks.com/gcp/en/uc-semantics/metric-views/yaml-reference" target="_blank" rel="noopener">Metric view YAML reference</a>
+          <a href="https://docs.databricks.com/gcp/en/uc-semantics/pages" target="_blank" rel="noopener">Pages</a>
+          <a href="https://docs.databricks.com/gcp/en/genie-agents/concepts" target="_blank" rel="noopener">Genie Agents concepts</a>
+        </div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> A metric view with synonyms</button>
+      <div class="panel"><div class="panel-in">
+        <pre class="code-block"><span class="c">-- column names are placeholders: adapt them to your schema</span>
+CREATE OR REPLACE VIEW poc.gold.order_kpis
+WITH METRICS LANGUAGE YAML AS $$
+version: 1.1
+comment: "Order and return KPIs: reference definitions"
+source: poc.gold.order_lines
+filter: source.is_test_order = false
+fields:
+  - name: month
+    display_name: "Month"
+    expr: DATE_TRUNC('MONTH', source.order_date)
+  - name: category
+    display_name: "Category"
+    expr: source.category
+    synonyms: ["product family", "range"]
+  - name: return_reason
+    display_name: "Return reason"
+    expr: source.return_reason
+measures:
+  - name: return_rate
+    display_name: "Return rate"
+    expr: SUM(source.returned_qty) / SUM(source.ordered_qty)
+    comment: "Share of ordered items that are returned"
+    synonyms: ["returns percentage", "product return rate"]
+  - name: refunded_revenue
+    display_name: "Refunded revenue"
+    expr: SUM(source.refunded_amount) FILTER (WHERE source.return_status = 'refunded')
+    comment: "Amounts refunded on returns with status refunded"
+$$;
+
+<span class="c">-- one definition, any breakdown</span>
+SELECT category, MEASURE(return_rate), MEASURE(refunded_revenue)
+FROM poc.gold.order_kpis
+GROUP BY ALL;</pre>
+        <div class="note"><code>display_name</code>, <code>synonyms</code> and <code>format</code> need YAML specification 1.1. Creating metric views needs Runtime 16.4 or above; the documented examples use 17.3 or above.</div>
+      </div></div>
+    </article>
+  </section>
+
+  <section class="block" id="serve">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge alt">3</span>
+        <div><h3>Serve: the same figure everywhere</h3><p class="tagline">Every tool reads the same metric view, under each user's own permissions</p></div>
+      </div>
+      <div class="card-text">
+        <div class="diagram">
+          <svg viewBox="0 0 960 290" role="img" aria-label="One metric view serving Genie, dashboards, BI tools, Excel and alerts">
+            <defs>
+              <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00A19A"/></marker>
+            </defs>
+            <rect x="16" y="104" width="190" height="82" rx="12" fill="#fff" stroke="#C9D8D6"/>
+            <text x="111" y="136" font-size="13.5" fill="#0E2E2C" text-anchor="middle">Gold tables</text>
+            <text x="111" y="156" font-size="11" fill="#6B7280" text-anchor="middle">federated or copied</text>
+            <rect x="256" y="96" width="220" height="98" rx="12" fill="#0E2E2C"/>
+            <text x="366" y="130" font-size="14.5" fill="#fff" text-anchor="middle">Metric view</text>
+            <text x="366" y="150" font-size="11.5" fill="#BFE6E3" text-anchor="middle">order_kpis</text>
+            <text x="366" y="167" font-size="11.5" fill="#BFE6E3" text-anchor="middle">grants · filters · audit</text>
+            <rect x="560" y="14" width="384" height="44" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="580" y="41" font-size="12.5" fill="#0E2E2C">Genie agent</text><text x="924" y="41" font-size="11" fill="#00615C" text-anchor="end">business users, in their language</text>
+            <rect x="560" y="68" width="384" height="44" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="580" y="95" font-size="12.5" fill="#0E2E2C">AI/BI dashboard</text><text x="924" y="95" font-size="11" fill="#00615C" text-anchor="end">shared views of the KPI</text>
+            <rect x="560" y="122" width="384" height="44" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="580" y="149" font-size="12.5" fill="#0E2E2C">BI tools</text><text x="924" y="149" font-size="11" fill="#00615C" text-anchor="end">Tableau, Power BI and others</text>
+            <rect x="560" y="176" width="384" height="44" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="580" y="203" font-size="12.5" fill="#0E2E2C">Excel</text><text x="924" y="203" font-size="11" fill="#00615C" text-anchor="end">Databricks Excel Add-in, SQL</text>
+            <rect x="560" y="230" width="384" height="44" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="580" y="257" font-size="12.5" fill="#0E2E2C">SQL alert</text><text x="924" y="257" font-size="11" fill="#00615C" text-anchor="end">return rate crosses a threshold</text>
+            <line x1="206" y1="145" x2="252" y2="145" stroke="#00A19A" stroke-width="2" marker-end="url(#arr3)"/>
+            <path d="M476,130 C520,130 510,36 556,36" fill="none" stroke="#00A19A" stroke-width="2" marker-end="url(#arr3)"/>
+            <path d="M476,138 C520,138 516,90 556,90" fill="none" stroke="#00A19A" stroke-width="2" marker-end="url(#arr3)"/>
+            <line x1="476" y1="145" x2="556" y2="144" stroke="#00A19A" stroke-width="2" marker-end="url(#arr3)"/>
+            <path d="M476,152 C520,152 516,198 556,198" fill="none" stroke="#00A19A" stroke-width="2" marker-end="url(#arr3)"/>
+            <path d="M476,160 C520,160 510,252 556,252" fill="none" stroke="#00A19A" stroke-width="2" marker-end="url(#arr3)"/>
+          </svg>
+        </div>
+        <div class="two">
+          <div class="opt"><h4>Business users: Genie</h4><ul class="plain"><li>Genie runs on a pro or serverless SQL warehouse. End users don't need warehouse permissions; they need SELECT on the data.</li><li>"Data access is always evaluated using each end user's own Unity Catalog permissions", including row filters and column masks.</li><li>Up to 50 tables, views or metric views per agent.</li></ul></div>
+          <div class="opt"><h4>Analysts: BI tools, Excel, alerts</h4><ul class="plain"><li>BI tools connect to the SQL warehouse and query metric views through custom SQL with <code>MEASURE()</code>, a wrapper view, or BI compatibility mode. In Tableau, wrap each measure in a calculated field. Existing BigQuery connections stay untouched while you test.</li><li>Excel: the Databricks Excel Add-in imports and queries data, on the web and desktop.</li><li>SQL alerts can reference a metric view by name, so the alert uses the same definition as Genie.</li></ul></div>
+        </div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/genie-agents/set-up" target="_blank" rel="noopener">Set up a Genie Agent</a>
+          <a href="https://docs.databricks.com/gcp/en/uc-semantics/metric-views/bi-tools" target="_blank" rel="noopener">Metric views in BI tools</a>
+          <a href="https://docs.databricks.com/gcp/en/partners/bi/tableau" target="_blank" rel="noopener">Tableau</a>
+          <a href="https://docs.databricks.com/gcp/en/integrations/excel" target="_blank" rel="noopener">Excel Add-in</a>
+          <a href="https://docs.databricks.com/gcp/en/sql/user/alerts/" target="_blank" rel="noopener">SQL alerts</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="block" id="cost">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge alt">4</span>
+        <div><h3>Cost: count both sides of the bill</h3><p class="tagline">Federation is billed by Databricks and by Google. Measure both during the POC</p></div>
+      </div>
+      <div class="card-text">
+        <div class="tbl-wrap">
+          <table class="cov cmp">
+            <tr><th>Cost line</th><th>Federation</th><th>Copy to Delta</th></tr>
+            <tr><td>Databricks compute</td><td>SQL warehouse time per query</td><td>Refresh job, plus SQL warehouse time per query</td></tr>
+            <tr><td>BigQuery reads</td><td>Storage API reads on every query</td><td>Storage API reads at each refresh only</td></tr>
+            <tr><td>BigQuery compute</td><td>Only for materialised queries</td><td>Only if the refresh query is materialised</td></tr>
+            <tr><td>Storage</td><td>BigQuery only</td><td>BigQuery, plus the Delta copy</td></tr>
+            <tr><td>Sizing assumptions to check</td><td>Active warehouse hours a month, and warehouse size</td><td>Refreshes a day and their duration; share of BI queries served from extracts</td></tr>
+          </table>
+        </div>
+        <div class="note">Your BigQuery pricing model changes the comparison. Under on-demand pricing, materialised queries are billed by bytes processed; under reserved capacity, they use slots you already pay for. Google Cloud credits and discounts don't apply to Databricks serverless usage; a Databricks offer does.</div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> Measure it: both sides in SQL</button>
+      <div class="panel"><div class="panel-in">
+        <ol class="steps">
+          <li>Create one warehouse per path (for example <code>wh_federation</code> and <code>wh_delta</code>), tag them <code>scenario=federation</code> and <code>scenario=delta</code>, and set auto-stop to 5 minutes.</li>
+          <li>Set a budget with e-mail alerts for the POC period.</li>
+          <li>After each test, read Databricks usage by tag, and BigQuery usage by the POC service account.</li>
+        </ol>
+        <pre class="code-block"><span class="c">-- Databricks: usage per day and per scenario</span>
+SELECT usage_date, custom_tags['scenario'] AS scenario,
+       SUM(usage_quantity) AS dbu
+FROM system.billing.usage
+WHERE usage_date &gt;= current_date() - 14
+GROUP BY ALL
+ORDER BY usage_date DESC;
+
+<span class="c">-- BigQuery: query jobs run as the POC service account (materialised queries)</span>
+SELECT DATE(creation_time) AS day,
+       COUNT(*) AS jobs,
+       SUM(total_bytes_billed) / POW(1024, 4) AS tib_billed
+FROM `region-&lt;location&gt;`.INFORMATION_SCHEMA.JOBS_BY_PROJECT
+WHERE user_email = '&lt;poc-sa&gt;@&lt;project&gt;.iam.gserviceaccount.com'
+GROUP BY day ORDER BY day DESC;</pre>
+        <div class="note">Storage API reads are billed separately from query jobs. Check them in Cloud Billing for the project the connection bills to.</div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/admin/system-tables/billing" target="_blank" rel="noopener">Billing system table</a>
+          <a href="https://docs.databricks.com/gcp/en/admin/account-settings/budgets" target="_blank" rel="noopener">Budgets</a>
+          <a href="https://docs.databricks.com/gcp/en/compute/sql-warehouse/serverless" target="_blank" rel="noopener">Serverless SQL warehouses</a>
+        </div>
+      </div></div>
+    </article>
+  </section>
+
+  <div class="reco">
+    <h3>Our suggestion for the POC</h3>
+    <p>Federate first, so the first query runs on day one with nothing copied. Then copy the few gold tables that the test questions and your BI tool use most, and run the same queries both ways. The result is a measured, table-by-table recommendation rather than an assumption.</p>
+    <p>Keep the scope to one business domain and a handful of KPIs. Every definition built here carries over to production unchanged.</p>
+    <div class="qs">
+      <div class="t">To settle together</div>
+      <ul>
+        <li>Is BigQuery on on-demand pricing or reserved capacity?</li>
+        <li>Does organisation policy allow a service account key?</li>
+        <li>Which workspace region, next to BigQuery's location?</li>
+        <li>Which tables answer the 10–20 test questions?</li>
+        <li>What pass mark for correct answers?</li>
+        <li>Who signs off each KPI definition?</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===================== PART 2: TEST PLAN ===================== -->
+  <div class="part"><span class="lbl">Part 2</span><h2>What the POC tests</h2></div>
+  <p class="part-lead">The criteria a BigQuery POC usually has to meet, the test that proves each one, and the figure to record. Every test ends with a result you can show to the business.</p>
+
+  <section class="block" id="plan">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">Plan</span>
+        <div><h3>Four steps, about three weeks</h3><p class="tagline">Preparation comes first, so the time together is spent on your data</p></div>
+      </div>
+      <div class="card-text">
+        <div class="tiles tiles-4">
+          <div class="tile"><div class="n">Week 0</div><div class="who">Workspace created, BigQuery connected, POC tables in Unity Catalog</div></div>
+          <div class="tile"><div class="n">Week 1</div><div class="who">Check-up, then the first metric views</div></div>
+          <div class="tile"><div class="n">Week 2</div><div class="who">Workshop: build the Genie agent on your data</div></div>
+          <div class="tile"><div class="n">Week 3</div><div class="who">Sessions with business users</div></div>
+        </div>
+        <div class="tbl-wrap" style="margin-top:16px">
+          <table class="cov">
+            <tr><th>Criterion</th><th>Test</th><th>Figure to record</th><th>When</th></tr>
+            <tr><td>BigQuery reachable, governed</td><td><a href="#t-connect">01</a> Connect and query in place</td><td>Time from subscription to first query</td><td>Week 0</td></tr>
+            <tr><td>Federation or copy</td><td><a href="#t-compare">02</a> Same queries, both paths</td><td>Response time, DBUs, BigQuery bytes</td><td>Week 1</td></tr>
+            <tr><td>Shared business definitions</td><td><a href="#t-define">03</a> Metric views for one domain</td><td>Same figure in 4 tools; hours per extra KPI</td><td>Week 1</td></tr>
+            <tr><td>Ease of use, correct answers</td><td><a href="#t-genie">04</a> Genie for business users</td><td>% of test questions right first time</td><td>Week 2</td></tr>
+            <tr><td>Detailed analysis, alerting</td><td><a href="#t-returns">05</a> Drill-downs and an alert</td><td>Questions answered that weren't before</td><td>Weeks 2–3</td></tr>
+            <tr><td>Access control</td><td><a href="#t-access">06</a> Groups, filters, sign-in</td><td>Two users, two correct results</td><td>Weeks 2–3</td></tr>
+            <tr><td>Credible production cost</td><td><a href="#t-cost">07</a> Measure and extrapolate</td><td>Monthly cost per path, both bills</td><td>After week 3</td></tr>
+          </table>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 01 -->
+  <section class="block" id="t-connect">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">01</span>
+        <div><h3>Connect and query in place</h3><p class="tagline">From subscription to a first federated query, in week 0</p></div>
+      </div>
+      <div class="card-text">
+        <ol class="steps">
+          <li>Subscribe to Databricks on Google Cloud Marketplace. The person subscribing needs Billing Administrator on the billing account and Viewer on the linked project. Then click <em>Manage on Provider</em>: this step activates the subscription and is easy to miss.</li>
+          <li>Create a serverless workspace from the account console (needs the account admin role). No VPC or Cloud NAT is needed in your project.</li>
+          <li>Create the POC service account and key, store the key as a secret, and create the connection and foreign catalog (<a href="#connect">decision 1</a>).</li>
+          <li>Run a first query from a serverless SQL warehouse. Serverless uses a separate network path, so a successful test from a cluster doesn't prove the warehouse can connect.</li>
+        </ol>
+        <div class="benefit" style="margin-top:14px"><span class="lbl">Result:</span> BigQuery datasets visible as schemas in Unity Catalog, queried from a serverless warehouse, with nothing copied.</div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/admin/account-settings-gcp/create-subscription" target="_blank" rel="noopener">Subscribe through Google Cloud Marketplace</a>
+          <a href="https://docs.databricks.com/gcp/en/getting-started/starter-journey/infra-setup/create-workspaces/gcp/serverless" target="_blank" rel="noopener">Create a serverless workspace</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 02 -->
+  <section class="block" id="t-compare">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">02</span>
+        <div><h3>Federate or copy: same queries, both paths</h3><p class="tagline">A measured answer, table by table</p></div>
+      </div>
+      <div class="card-text">
+        <ol class="steps">
+          <li>Pick three representative queries: a monthly KPI, a breakdown by category, and a detail query with a date filter.</li>
+          <li>Run each on the federated table through <code>wh_federation</code>, and on the Delta copy through <code>wh_delta</code>.</li>
+          <li>Open the query profile to see what was pushed down to BigQuery, and note duration and volume read.</li>
+          <li>Time the initial copy and one scheduled refresh.</li>
+          <li>On one federated table, try a metric view and a row filter. If either fails, keep them on the copied tables.</li>
+        </ol>
+        <div class="benefit" style="margin-top:14px"><span class="lbl">Result:</span> for each table, response time and cost per path, and a recommendation to federate or copy. Agree the target response time upfront.</div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> The comparison in SQL</button>
+      <div class="panel"><div class="panel-in">
+        <pre class="code-block"><span class="c">-- federated: read from BigQuery at query time</span>
+SELECT DATE_TRUNC('MONTH', order_date) AS month, SUM(refunded_amount)
+FROM bq.&lt;dataset&gt;.&lt;order_lines&gt;
+WHERE order_date &gt;= '2026-01-01'
+GROUP BY ALL;
+
+<span class="c">-- copied: the same question on the Delta table</span>
+SELECT DATE_TRUNC('MONTH', order_date) AS month, SUM(refunded_amount)
+FROM poc.gold.order_lines
+WHERE order_date &gt;= '2026-01-01'
+GROUP BY ALL;</pre>
+        <div class="note">Same result, two costs. Record both before drawing conclusions: a fast federated query can still read a lot from BigQuery.</div>
+      </div></div>
+    </article>
+  </section>
+
+  <!-- 03 -->
+  <section class="block" id="t-define">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">03</span>
+        <div><h3>Shared definitions: metric views for one domain</h3><p class="tagline">A few key KPIs, defined once</p></div>
+      </div>
+      <div class="card-text">
+        <ol class="steps">
+          <li>Add or AI-draft descriptions on the POC tables and columns, in your users' language, including what each status code means.</li>
+          <li>Create a metric view for the domain (<a href="#define">decision 2</a>), with display names and synonyms in your users' words.</li>
+          <li>Query the same measure from the SQL editor, an AI/BI dashboard, your BI tool and Excel.</li>
+          <li>Model two or three more KPIs from your catalogue, and time how long each takes.</li>
+        </ol>
+        <div class="benefit" style="margin-top:14px"><span class="lbl">Result:</span> the same figure in every tool, and an estimate of the effort to model your full KPI catalogue.</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 04 -->
+  <section class="block" id="t-genie">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">04</span>
+        <div><h3>Genie for non-technical users, in their language</h3><p class="tagline">The criterion that matters most: does a business user get a correct answer alone?</p></div>
+      </div>
+      <div class="card-text">
+        <ol class="steps">
+          <li>Write 10 to 20 real questions, in your users' language and phrased the way they ask them, with the expected answer where you know it.</li>
+          <li>Create the Genie agent on the metric view and a few dimension tables. Add instructions in the same language, including which language to answer in.</li>
+          <li>Turn the trickier questions into example SQL. Keep the full set as a benchmark, which Genie uses for scoring only, never for context.</li>
+          <li>Run the benchmark, fix what fails through descriptions, synonyms and instructions, and run it again.</li>
+          <li>Ask a colleague who doesn't write SQL to try it unaided, and note where they get stuck.</li>
+        </ol>
+        <div class="benefit" style="margin-top:14px"><span class="lbl">Result:</span> % of questions answered correctly first time, before and after tuning, against a pass mark agreed upfront.</div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> Example instructions and test questions</button>
+      <div class="panel"><div class="panel-in">
+        <pre class="code-block"><span class="c"># agent instructions (write them in your users' language)</span>
+Always answer in &lt;your users' language&gt;.
+Return rate is the share of ordered items that are returned: use the return_rate measure.
+Exclude test orders.
+By default, use the order date, not the return date.
+If no period is given, ask which one.
+
+<span class="c"># benchmark questions (examples)</span>
+What was the return rate by category last month?
+Which products have the most returns for a given reason?
+How has refunded revenue changed since January?
+Which category has the highest return rate this year?</pre>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/genie-agents/best-practices" target="_blank" rel="noopener">Curate an effective Genie Agent</a>
+          <a href="https://docs.databricks.com/gcp/en/genie-agents/tune-quality" target="_blank" rel="noopener">Tune Genie Agent quality</a>
+        </div>
+      </div></div>
+    </article>
+  </section>
+
+  <!-- 05 -->
+  <section class="block" id="t-returns">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">05</span>
+        <div><h3>Detailed analysis, and a proactive alert</h3><p class="tagline">Answer what can't be answered today, then be told when it changes</p></div>
+      </div>
+      <div class="card-text">
+        <ol class="steps">
+          <li>Drill into a KPI by its dimensions (for example return rate by category, product and reason), in Genie and in a dashboard.</li>
+          <li>Create a SQL alert on the metric view that triggers when the KPI crosses a threshold you choose.</li>
+          <li>Send the alert to the data team, then to a business owner.</li>
+        </ol>
+        <div class="benefit" style="margin-top:14px"><span class="lbl">Result:</span> a list of questions answered that couldn't be answered before, and an alert that fires from the same definition as Genie.</div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> The alert query</button>
+      <div class="panel"><div class="panel-in">
+        <pre class="code-block"><span class="c">-- alert condition: return_rate above your threshold</span>
+SELECT MEASURE(return_rate) AS return_rate
+FROM poc.gold.order_kpis
+WHERE month = DATE_TRUNC('MONTH', current_date());</pre>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/sql/user/alerts/" target="_blank" rel="noopener">SQL alerts</a>
+        </div>
+      </div></div>
+    </article>
+  </section>
+
+  <!-- 06 -->
+  <section class="block" id="t-access">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">06</span>
+        <div><h3>Access control: groups, filters and sign-in</h3><p class="tagline">Rules live in Unity Catalog, not in each tool</p></div>
+      </div>
+      <div class="card-text">
+        <ol class="steps">
+          <li>Create two test groups (for example <code>marketing</code> and <code>leadership</code>) and grant them access to the POC schema.</li>
+          <li>On a copied table, add a row filter and a column mask.</li>
+          <li>Ask the same question as a user from each group, in Genie and in your BI tool. The results should differ as designed.</li>
+          <li>Connect your identity provider: single sign-on, then users and groups through SCIM provisioning. With Microsoft Entra ID, automatic identity management is an alternative to SCIM.</li>
+        </ol>
+        <div class="benefit" style="margin-top:14px"><span class="lbl">Result:</span> two users, two correct results, with one set of rules applied in every tool.</div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> A row filter and a mask in SQL</button>
+      <div class="panel"><div class="panel-in">
+        <pre class="code-block"><span class="c">-- marketing sees one region; leadership sees everything</span>
+CREATE OR REPLACE FUNCTION poc.gold.region_filter(r STRING)
+RETURN is_account_group_member('leadership') OR r = 'EMEA';
+ALTER TABLE poc.gold.order_lines
+  SET ROW FILTER poc.gold.region_filter ON (region);
+
+<span class="c">-- customer e-mail visible to leadership only</span>
+CREATE OR REPLACE FUNCTION poc.gold.mask_email(e STRING)
+RETURN CASE WHEN is_account_group_member('leadership') THEN e ELSE '***' END;
+ALTER TABLE poc.gold.order_lines
+  ALTER COLUMN customer_email SET MASK poc.gold.mask_email;</pre>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/data-governance/unity-catalog/filters-and-masks/" target="_blank" rel="noopener">Row filters and column masks</a>
+          <a href="https://docs.databricks.com/gcp/en/admin/users-groups/scim/aad" target="_blank" rel="noopener">Provisioning from Microsoft Entra ID</a>
+        </div>
+      </div></div>
+    </article>
+  </section>
+
+  <!-- 07 -->
+  <section class="block" id="t-cost">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">07</span>
+        <div><h3>Production cost: measure, then extrapolate</h3><p class="tagline">Replace sizing assumptions with POC measurements</p></div>
+      </div>
+      <div class="card-text">
+        <ol class="steps">
+          <li>After each test, read Databricks usage by scenario tag, and BigQuery usage by the POC service account (see <a href="#cost">Cost</a>).</li>
+          <li>Compare active hours and refresh durations with the sizing assumptions.</li>
+          <li>Scale to production: number of users, KPIs, refresh frequency, and the share of BI queries served from extracts.</li>
+        </ol>
+        <div class="benefit" style="margin-top:14px"><span class="lbl">Result:</span> a monthly cost per path, covering the Databricks and Google bills, built on measured figures.</div>
+      </div>
+    </article>
+  </section>
+
+  <!-- coverage -->
+  <section class="block" id="coverage">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge">Ref</span>
+        <div><h3>What works on federated and copied tables</h3><p class="tagline">Copied tables get the full platform. On federated tables, some points are still to be tested</p></div>
+      </div>
+      <div class="card-text">
+        <div class="tbl-wrap">
+          <table class="cov">
+            <tr><th>Capability</th><th>Federated</th><th>Copied</th><th>Condition</th></tr>
+            <tr><td>SQL from a serverless warehouse</td><td><span class="pill yes">Yes</span></td><td><span class="pill yes">Yes</span></td><td>Federated: filters and projections pushed down; window functions run on Databricks</td></tr>
+            <tr><td>Table-level grants</td><td><span class="pill yes">Yes</span></td><td><span class="pill yes">Yes</span></td><td>Foreign catalogs give "fine-grained access controls at the table level"</td></tr>
+            <tr><td>Genie agent</td><td><span class="pill yes">Yes</span></td><td><span class="pill yes">Yes</span></td><td>Data must be registered in Unity Catalog, which includes foreign tables</td></tr>
+            <tr><td>Metric views</td><td><span class="pill cond">To test</span></td><td><span class="pill yes">Yes</span></td><td>The docs list tables, views and queries as sources, without mentioning foreign tables</td></tr>
+            <tr><td>Row filters, column masks</td><td><span class="pill cond">To test</span></td><td><span class="pill yes">Yes</span></td><td>The docs don't state support on foreign tables</td></tr>
+            <tr><td>Lineage</td><td><span class="pill cond">To test</span></td><td><span class="pill yes">Yes</span></td><td>The docs don't mention foreign tables</td></tr>
+            <tr><td>Descriptions</td><td><span class="pill yes">Synced</span></td><td><span class="pill cond">Add in UC</span></td><td>Sync needs Runtime 18.2+ or a SQL warehouse on 2026.15+; AI can draft them on copies</td></tr>
+            <tr><td>Writes</td><td><span class="pill no">No</span></td><td><span class="pill yes">Yes</span></td><td>Federation is read-only</td></tr>
+          </table>
+        </div>
+        <div class="note">In practice: put metric views, filters and masks on the copied gold tables, and use federation for exploration and the less-used tables. Test 02 confirms the split.</div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/query-federation/" target="_blank" rel="noopener">Lakehouse Federation</a>
+          <a href="https://docs.databricks.com/gcp/en/genie-agents/concepts" target="_blank" rel="noopener">Genie Agents concepts</a>
+          <a href="https://docs.databricks.com/gcp/en/data-governance/unity-catalog/filters-and-masks/" target="_blank" rel="noopener">Row filters and column masks</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+</div>
+
+<div class="content-wrap" id="confirm">
+  <div class="reserves">
+    <div class="wrap">
+      <h2>To confirm, and features to check</h2>
+      <p class="lead">In the interest of transparency, these points aren't settled by the documentation, or depend on choices still to make.</p>
+      <ul>
+        <li><span>Region:</span> put the workspace in or next to BigQuery's location (a region or a multi-region such as EU or US). Serverless and AI feature coverage differ by region, so confirm Genie and AI-generated comments in the chosen region, and any cross-region read charges with Google.</li>
+        <li><span>Where copies are stored:</span> in a serverless workspace, Delta copies sit in default storage hosted by Databricks, outside your Google Cloud project. Include this in the security review.</li>
+        <li><span>Service account key:</span> organisation policy may block key creation. Check before the POC starts.</li>
+        <li><span>Metric views, row filters, masks and lineage on foreign tables</span> aren't documented. Test 02 checks them, or apply them to copies.</li>
+        <li><span>Joins between metric views in SQL</span> are in Beta.</li>
+        <li><span>Genie in other languages:</span> answers can occasionally come back partly in English. Metadata in your users' language and a language instruction limit this; the benchmark measures it.</li>
+        <li><span>Credits:</span> Google Cloud credits and discounts don't apply to Databricks serverless usage.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-cta">
+    <div class="foot-logo"><span class="nav-dot"></span> Databricks · <span data-cfg="customer">Your company</span></div>
+    <p>Questions on any of these points? The Databricks team can walk through them on your own data.</p>
+    <p class="small">For information. Table and column names in the examples are placeholders. Links point to the official Databricks documentation (Google Cloud variant), as of December 2026.</p>
+  </div>
+</footer>
+
+<script>
+  var CFG = {customer: 'Your company', for: 'your data, platform and security teams'};
+  var q = new URLSearchParams(location.search);
+  Object.keys(CFG).forEach(function(k){ if (q.get(k)) CFG[k] = q.get(k); });
+  document.querySelectorAll('[data-cfg]').forEach(function(el){ el.textContent = CFG[el.dataset.cfg]; });
+  document.title = 'Databricks for ' + CFG.customer + ' — BigQuery';
+
+  function setPanel(btn, open){
+    var panel = btn.nextElementSibling;
+    btn.setAttribute('aria-expanded', String(open));
+    panel.style.maxHeight = open ? panel.scrollHeight + 40 + 'px' : null;
+  }
+  document.querySelectorAll('.toggle').forEach(function(btn){
+    btn.addEventListener('click', function(){ setPanel(btn, btn.getAttribute('aria-expanded') !== 'true'); });
+  });
+  var allOpen = false;
+  document.getElementById('expandAll').addEventListener('click', function(){
+    allOpen = !allOpen;
+    document.querySelectorAll('.toggle').forEach(function(btn){ setPanel(btn, allOpen); });
+    this.textContent = allOpen ? 'Collapse all details' : 'Expand all details';
+  });
+</script>
+</body>
+</html>
