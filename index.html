@@ -229,6 +229,7 @@
       <a href="#kc">Knowledge Catalog</a>
       <a href="#serve">Serve</a>
       <a href="#cost">Cost</a>
+      <a href="#observe">Observe</a>
       <span class="sep"></span>
       <a href="#plan">Test plan</a>
       <a href="#t-connect">Tests 01–07</a>
@@ -665,6 +666,98 @@ GROUP BY day ORDER BY day DESC;</pre>
     </article>
   </section>
 
+  <section class="block" id="observe">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge alt">6</span>
+        <div><h3>See both sides of a federated query</h3><p class="tagline">Databricks plans and finishes the query; BigQuery does part of the work. Read the plan and the logs on each side</p></div>
+      </div>
+      <div class="card-text">
+        <div class="diagram">
+          <svg viewBox="0 0 960 340" role="img" aria-label="Path of a federated query from Databricks to BigQuery, and where to observe each step">
+            <defs>
+              <marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00A19A"/></marker>
+            </defs>
+            <rect x="16" y="112" width="150" height="76" rx="12" fill="#fff" stroke="#C9D8D6"/>
+            <text x="91" y="144" font-size="13.5" fill="#0E2E2C" text-anchor="middle">Genie · BI · SQL</text>
+            <text x="91" y="163" font-size="11" fill="#6B7280" text-anchor="middle">asks a question</text>
+            <rect x="200" y="96" width="210" height="108" rx="12" fill="#0E2E2C"/>
+            <text x="305" y="128" font-size="14" fill="#fff" text-anchor="middle">SQL warehouse</text>
+            <text x="305" y="149" font-size="11" fill="#BFE6E3" text-anchor="middle">plans the query, pushes down</text>
+            <text x="305" y="165" font-size="11" fill="#BFE6E3" text-anchor="middle">what it can, then finishes it:</text>
+            <text x="305" y="181" font-size="11" fill="#BFE6E3" text-anchor="middle">joins with Delta, window functions</text>
+            <rect x="500" y="30" width="230" height="76" rx="12" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="615" y="60" font-size="13" fill="#0E2E2C" text-anchor="middle">Storage API read</text>
+            <text x="615" y="79" font-size="11" fill="#00615C" text-anchor="middle">default: filters and columns</text>
+            <text x="615" y="94" font-size="11" fill="#00615C" text-anchor="middle">pushed down</text>
+            <rect x="500" y="194" width="230" height="76" rx="12" fill="#FEF6E7" stroke="#B45309"/>
+            <text x="615" y="224" font-size="13" fill="#0E2E2C" text-anchor="middle">BigQuery query job</text>
+            <text x="615" y="243" font-size="11" fill="#B45309" text-anchor="middle">materialised: aggregates, joins,</text>
+            <text x="615" y="258" font-size="11" fill="#B45309" text-anchor="middle">limits pushed down; views always</text>
+            <rect x="790" y="112" width="154" height="76" rx="12" fill="#fff" stroke="#C9D8D6"/>
+            <text x="867" y="144" font-size="13.5" fill="#0E2E2C" text-anchor="middle">BigQuery tables</text>
+            <text x="867" y="163" font-size="11" fill="#6B7280" text-anchor="middle">read as one service account</text>
+            <line x1="166" y1="150" x2="196" y2="150" stroke="#00A19A" stroke-width="2" marker-end="url(#arro)"/>
+            <path d="M410,130 C455,130 450,68 496,68" fill="none" stroke="#00A19A" stroke-width="2" marker-end="url(#arro)"/>
+            <path d="M410,170 C455,170 450,232 496,232" fill="none" stroke="#B45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arro)"/>
+            <path d="M730,68 C765,68 755,135 786,135" fill="none" stroke="#00A19A" stroke-width="2" marker-end="url(#arro)"/>
+            <path d="M730,232 C765,232 755,165 786,165" fill="none" stroke="#B45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arro)"/>
+            <rect x="16" y="292" width="430" height="36" rx="9" fill="#F3FBFA" stroke="#BFE6E3"/>
+            <text x="231" y="315" font-size="11.5" fill="#00615C" text-anchor="middle">Databricks: EXPLAIN FORMATTED · query profile · system.query.history</text>
+            <rect x="476" y="292" width="468" height="36" rx="9" fill="#F6F8F8" stroke="#C9D8D6"/>
+            <text x="710" y="315" font-size="11.5" fill="#3B3D3E" text-anchor="middle">BigQuery: INFORMATION_SCHEMA.JOBS · Cloud Audit Logs (Data Access)</text>
+          </svg>
+        </div>
+        <div class="tbl-wrap">
+          <table class="cov cmp">
+            <tr><th>Question</th><th>Databricks side</th><th>BigQuery side</th></tr>
+            <tr><td>What was sent to BigQuery?</td><td><code>EXPLAIN FORMATTED</code> shows the query sent to the remote source, with <code>PushedFilters</code> and <code>PushedJoins</code>. The query profile shows the plan as it ran</td><td>Materialised queries appear as query jobs in <code>INFORMATION_SCHEMA.JOBS</code>, with their SQL</td></tr>
+            <tr><td>How long, how much?</td><td><code>system.query.history</code>: <code>total_duration_ms</code>, <code>read_rows</code>, <code>read_bytes</code>, <code>produced_rows</code>; the query profile per operator</td><td>Jobs: <code>total_bytes_billed</code>, <code>total_slot_ms</code>. Storage API reads: <code>CreateReadSession</code> and <code>ReadRows</code> in Data Access audit logs</td></tr>
+            <tr><td>Who asked, from where?</td><td><code>executed_by</code>, <code>client_application</code> (for example Tableau or Power BI), and <code>query_source</code>, which names the Genie space, dashboard, alert or job</td><td>Only the connection's service account. Attribution per user lives on the Databricks side</td></tr>
+            <tr><td>What did it cost?</td><td><code>system.billing.usage</code> by warehouse tag (see <a href="#cost">Cost</a>)</td><td>Bytes billed for jobs; Storage API reads in Cloud Billing</td></tr>
+          </table>
+        </div>
+        <div class="note">BigQuery sees every federated query as the same service account. To know which user, Genie space or dashboard caused a BigQuery read, start from <code>system.query.history</code> and match on time. The two logs together give the full picture.</div>
+        <div class="note">"The actual query might differ from the query in the <code>EXPLAIN FORMATTED</code> output because of adaptive query execution", so confirm with the query profile. In <code>system.query.history</code>, <code>statement_text</code> is redacted unless you are an account admin or in the <code>databricks_pii_access</code> group. BigQuery's Data Access audit logs may need enabling first.</div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.databricks.com/gcp/en/query-federation/performance-recommendations" target="_blank" rel="noopener">Federation performance and EXPLAIN</a>
+          <a href="https://docs.databricks.com/gcp/en/admin/system-tables/query-history" target="_blank" rel="noopener">Query history system table</a>
+          <a href="https://docs.databricks.com/gcp/en/sql/language-manual/sql-ref-syntax-qry-explain" target="_blank" rel="noopener">EXPLAIN</a>
+          <a href="https://docs.cloud.google.com/bigquery/docs/reference/auditlogs" target="_blank" rel="noopener">BigQuery audit logs</a>
+          <a href="https://docs.cloud.google.com/bigquery/docs/reference/storage" target="_blank" rel="noopener">BigQuery Storage Read API</a>
+        </div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> Both sides in SQL</button>
+      <div class="panel"><div class="panel-in">
+        <pre class="code-block"><span class="c">-- Databricks: what will be pushed to BigQuery?</span>
+EXPLAIN FORMATTED
+SELECT category, SUM(refunded_amount)
+FROM bq.&lt;dataset&gt;.&lt;order_lines&gt;
+WHERE order_date &gt;= '2026-01-01'
+GROUP BY ALL;
+
+<span class="c">-- Databricks: federated queries of the last day, by user and source</span>
+SELECT start_time, executed_by, client_application,
+       query_source.genie_space_id, total_duration_ms, read_rows, read_bytes
+FROM system.query.history
+WHERE compute.warehouse_id = '&lt;wh_federation id&gt;'
+  AND start_time &gt;= current_timestamp() - INTERVAL 1 DAY
+ORDER BY total_duration_ms DESC;
+
+<span class="c">-- BigQuery: query jobs run by the connection (materialised queries)</span>
+SELECT creation_time, query, total_bytes_billed, total_slot_ms
+FROM `region-&lt;location&gt;`.INFORMATION_SCHEMA.JOBS_BY_PROJECT
+WHERE user_email = '&lt;poc-sa&gt;@&lt;project&gt;.iam.gserviceaccount.com'
+ORDER BY creation_time DESC;</pre>
+        <pre class="code-block"><span class="c"># Cloud Logging filter: Storage API reads by the connection (check field paths in your project)</span>
+protoPayload.serviceName="bigquery.googleapis.com"
+protoPayload.methodName:"ReadRows"
+protoPayload.authenticationInfo.principalEmail="&lt;poc-sa&gt;@&lt;project&gt;.iam.gserviceaccount.com"</pre>
+      </div></div>
+    </article>
+  </section>
+
   <div class="reco">
     <h3>Our suggestion for the POC</h3>
     <p>Federate first, so the first query runs on day one with nothing copied. Then copy the few gold tables that the test questions and your BI tool use most, and run the same queries both ways. The result is a measured, table-by-table recommendation rather than an assumption.</p>
@@ -693,11 +786,48 @@ GROUP BY day ORDER BY day DESC;</pre>
         <div><h3>Preparation, then three days together</h3><p class="tagline">Your team prepares the environment first, so the three days are spent on your data</p></div>
       </div>
       <div class="card-text">
-        <div class="tiles tiles-4">
-          <div class="tile"><div class="n">Before</div><div class="who">Workspace created, BigQuery connected, POC tables in Unity Catalog</div></div>
-          <div class="tile"><div class="n">Day 1</div><div class="who">Check-up, federate or copy, the first metric views</div></div>
-          <div class="tile"><div class="n">Day 2</div><div class="who">Build and tune the Genie agent on your data</div></div>
-          <div class="tile"><div class="n">Day 3</div><div class="who">Business users test it; alerts and access</div></div>
+        <div class="diagram">
+          <svg viewBox="0 0 960 250" role="img" aria-label="Three-day POC timeline with the tests run each day">
+            <text x="96" y="30" font-size="13.5" fill="#0E2E2C" text-anchor="middle">Before</text>
+            <text x="288" y="30" font-size="13.5" fill="#0E2E2C" text-anchor="middle">Day 1</text>
+            <text x="480" y="30" font-size="13.5" fill="#0E2E2C" text-anchor="middle">Day 2</text>
+            <text x="672" y="30" font-size="13.5" fill="#0E2E2C" text-anchor="middle">Day 3</text>
+            <text x="864" y="30" font-size="13.5" fill="#0E2E2C" text-anchor="middle">After</text>
+            <line x1="16" y1="44" x2="944" y2="44" stroke="#C9D8D6"/>
+            <circle cx="96" cy="44" r="5" fill="#C9D8D6"/><circle cx="288" cy="44" r="5" fill="#00A19A"/><circle cx="480" cy="44" r="5" fill="#00A19A"/><circle cx="672" cy="44" r="5" fill="#00A19A"/><circle cx="864" cy="44" r="5" fill="#0E2E2C"/>
+            <rect x="16" y="62" width="160" height="128" rx="10" fill="#fff" stroke="#C9D8D6" stroke-dasharray="5 4"/>
+            <text x="96" y="88" font-size="12" fill="#0E2E2C" text-anchor="middle">01 Connect</text>
+            <text x="96" y="110" font-size="11" fill="#6B7280" text-anchor="middle">subscription</text>
+            <text x="96" y="126" font-size="11" fill="#6B7280" text-anchor="middle">workspace</text>
+            <text x="96" y="142" font-size="11" fill="#6B7280" text-anchor="middle">connection, tables</text>
+            <text x="96" y="158" font-size="11" fill="#6B7280" text-anchor="middle">test questions</text>
+            <rect x="208" y="62" width="160" height="60" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="288" y="88" font-size="12" fill="#0E2E2C" text-anchor="middle">02 Federate or copy</text>
+            <text x="288" y="106" font-size="11" fill="#00615C" text-anchor="middle">same queries, both paths</text>
+            <rect x="208" y="130" width="160" height="60" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="288" y="156" font-size="12" fill="#0E2E2C" text-anchor="middle">03 Metric views</text>
+            <text x="288" y="174" font-size="11" fill="#00615C" text-anchor="middle">KPIs defined once</text>
+            <rect x="400" y="62" width="160" height="128" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="480" y="88" font-size="12" fill="#0E2E2C" text-anchor="middle">04 Genie agent</text>
+            <text x="480" y="110" font-size="11" fill="#00615C" text-anchor="middle">build on the metric view</text>
+            <text x="480" y="126" font-size="11" fill="#00615C" text-anchor="middle">run the test set</text>
+            <text x="480" y="142" font-size="11" fill="#00615C" text-anchor="middle">tune, run it again</text>
+            <rect x="592" y="62" width="160" height="60" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="672" y="88" font-size="12" fill="#0E2E2C" text-anchor="middle">Business users</text>
+            <text x="672" y="106" font-size="11" fill="#00615C" text-anchor="middle">ask their own questions</text>
+            <rect x="592" y="130" width="160" height="60" rx="10" fill="#E6F7F6" stroke="#00A19A"/>
+            <text x="672" y="152" font-size="12" fill="#0E2E2C" text-anchor="middle">05 Alert · 06 Access</text>
+            <text x="672" y="170" font-size="11" fill="#00615C" text-anchor="middle">drill-downs, two users</text>
+            <rect x="784" y="62" width="160" height="128" rx="10" fill="#0E2E2C"/>
+            <text x="864" y="88" font-size="12" fill="#fff" text-anchor="middle">07 Cost estimate</text>
+            <text x="864" y="110" font-size="11" fill="#BFE6E3" text-anchor="middle">measured, both bills</text>
+            <text x="864" y="126" font-size="11" fill="#BFE6E3" text-anchor="middle">federate or copy,</text>
+            <text x="864" y="142" font-size="11" fill="#BFE6E3" text-anchor="middle">table by table</text>
+            <text x="864" y="158" font-size="11" fill="#BFE6E3" text-anchor="middle">decision</text>
+            <rect x="16" y="212" width="14" height="14" rx="3" fill="#fff" stroke="#C9D8D6" stroke-dasharray="3 2"/><text x="38" y="223" font-size="11.5" fill="#6B7280">your team, self-serve</text>
+            <rect x="190" y="212" width="14" height="14" rx="3" fill="#E6F7F6" stroke="#00A19A"/><text x="212" y="223" font-size="11.5" fill="#6B7280">together, on your data</text>
+            <rect x="370" y="212" width="14" height="14" rx="3" fill="#0E2E2C"/><text x="392" y="223" font-size="11.5" fill="#6B7280">result for the decision</text>
+          </svg>
         </div>
         <div class="tbl-wrap" style="margin-top:16px">
           <table class="cov">
@@ -750,7 +880,7 @@ GROUP BY day ORDER BY day DESC;</pre>
         <ol class="steps">
           <li>Pick three representative queries: a monthly KPI, a breakdown by category, and a detail query with a date filter.</li>
           <li>Run each on the federated table through <code>wh_federation</code>, and on the Delta copy through <code>wh_delta</code>.</li>
-          <li>Open the query profile to see what was pushed down to BigQuery, and note duration and volume read.</li>
+          <li>Check what was pushed down with <code>EXPLAIN FORMATTED</code> and the query profile, then read duration and volume on both sides (<a href="#observe">Observe</a>).</li>
           <li>Time the initial copy and one scheduled refresh.</li>
           <li>On one federated table, try a metric view and a row filter. If either fails, keep them on the copied tables.</li>
         </ol>
