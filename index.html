@@ -222,10 +222,11 @@
 
 <nav>
   <div class="wrap nav-in">
-    <div class="nav-brand"><span class="nav-dot"></span><span class="full">Databricks · <span data-cfg="customer">Your company</span></span></div>
+    <div class="nav-brand"><span class="nav-dot"></span><span class="full">Databricks<span class="cust"> · <span data-cfg="customer">Your company</span></span></span></div>
     <div class="nav-links">
       <a href="#connect">Connect</a>
       <a href="#define">Define</a>
+      <a href="#kc">Knowledge Catalog</a>
       <a href="#serve">Serve</a>
       <a href="#cost">Cost</a>
       <span class="sep"></span>
@@ -239,7 +240,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <p class="prepared">Prepared for <span data-cfg="for">your data, platform and security teams</span> · <span data-cfg="customer">Your company</span></p>
+    <p class="prepared">Prepared for <span data-cfg="for">your data, platform and security teams</span><span class="cust"> · <span data-cfg="customer">Your company</span></span></p>
     <div class="eyebrow">POC · BigQuery, Unity Catalog and Genie</div>
     <h1>Keep BigQuery. Add one governed layer on top.</h1>
     <p class="sub">How Databricks reaches your BigQuery data, where your business definitions live, and how a POC proves it on your own data</p>
@@ -473,10 +474,96 @@ GROUP BY ALL;</pre>
     </article>
   </section>
 
-  <section class="block" id="serve">
+  <section class="block" id="kc">
     <article class="card">
       <div class="card-head">
         <span class="num-badge alt">3</span>
+        <div><h3>Already using Knowledge Catalog? Use both catalogues</h3><p class="tagline">Google's catalogue keeps its role. Unity Catalog holds what Genie needs. Metadata flows both ways</p></div>
+      </div>
+      <div class="card-text">
+        <p>Knowledge Catalog is Google Cloud's metadata catalogue for BigQuery and other Google Cloud sources, formerly Dataplex Universal Catalog. It discovers BigQuery tables automatically and adds business context: descriptions, aspects such as ownership and PII markers, business glossaries, data products, quality scorecards and lineage. The API, IAM roles and gcloud commands still use the <code>dataplex</code> names.</p>
+        <div class="diagram" style="margin-top:14px">
+          <svg viewBox="0 0 960 300" role="img" aria-label="Metadata flows between Knowledge Catalog and Unity Catalog">
+            <defs>
+              <marker id="arrk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00A19A"/></marker>
+              <marker id="arrk2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B45309"/></marker>
+            </defs>
+            <rect x="16" y="20" width="250" height="250" rx="14" fill="#fff" stroke="#C9D8D6"/>
+            <text x="141" y="54" font-size="15" fill="#0E2E2C" text-anchor="middle">Google Cloud</text>
+            <rect x="36" y="72" width="210" height="60" rx="10" fill="#F6F8F8" stroke="#C9D8D6"/>
+            <text x="141" y="98" font-size="12.5" fill="#0E2E2C" text-anchor="middle">BigQuery</text>
+            <text x="141" y="116" font-size="11" fill="#6B7280" text-anchor="middle">table and column descriptions</text>
+            <rect x="36" y="150" width="210" height="100" rx="10" fill="#F6F8F8" stroke="#C9D8D6"/>
+            <text x="141" y="178" font-size="12.5" fill="#0E2E2C" text-anchor="middle">Knowledge Catalog</text>
+            <text x="141" y="197" font-size="11" fill="#6B7280" text-anchor="middle">glossary · aspects</text>
+            <text x="141" y="213" font-size="11" fill="#6B7280" text-anchor="middle">data products · quality</text>
+            <text x="141" y="229" font-size="11" fill="#6B7280" text-anchor="middle">lineage</text>
+            <rect x="694" y="20" width="250" height="250" rx="14" fill="#0E2E2C"/>
+            <text x="819" y="54" font-size="15" fill="#fff" text-anchor="middle">Unity Catalog</text>
+            <text x="819" y="96" font-size="11.5" fill="#BFE6E3" text-anchor="middle">comments · governed tags</text>
+            <text x="819" y="116" font-size="11.5" fill="#BFE6E3" text-anchor="middle">metric views · synonyms</text>
+            <text x="819" y="136" font-size="11.5" fill="#BFE6E3" text-anchor="middle">Pages</text>
+            <text x="819" y="176" font-size="11.5" fill="#BFE6E3" text-anchor="middle">Genie agent</text>
+            <text x="819" y="196" font-size="11.5" fill="#BFE6E3" text-anchor="middle">instructions · test set</text>
+            <line x1="246" y1="100" x2="690" y2="100" stroke="#00A19A" stroke-width="2" marker-end="url(#arrk)"/>
+            <rect x="330" y="80" width="300" height="20" fill="#FBFDFD"/>
+            <text x="480" y="94" font-size="11.5" fill="#00615C" text-anchor="middle">1 · Descriptions: synced by federation (automatic)</text>
+            <line x1="246" y1="175" x2="690" y2="175" stroke="#B45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrk2)"/>
+            <rect x="320" y="155" width="320" height="20" fill="#FBFDFD"/>
+            <text x="480" y="169" font-size="11.5" fill="#B45309" text-anchor="middle">2 · Glossary and aspects: export, then a script (custom)</text>
+            <line x1="690" y1="235" x2="250" y2="235" stroke="#00A19A" stroke-width="2" marker-end="url(#arrk)"/>
+            <rect x="312" y="215" width="336" height="20" fill="#FBFDFD"/>
+            <text x="480" y="229" font-size="11.5" fill="#00615C" text-anchor="middle">3 · Metric views, comments, tags: Google's connector (managed)</text>
+            <text x="480" y="290" font-size="11.5" fill="#6B7280" text-anchor="middle">Solid lines are built in; the dashed line needs a short job you own</text>
+          </svg>
+        </div>
+        <div class="tbl-wrap">
+          <table class="cov cmp">
+            <tr><th>Flow</th><th>How</th><th>What moves</th><th>Limits</th></tr>
+            <tr><td>1 · BigQuery → Unity Catalog</td><td>Federation syncs comments from BigQuery</td><td>Table and column descriptions</td><td>Runtime 18.2+ or a SQL warehouse on 2026.15+; pipelines don't fetch comments</td></tr>
+            <tr><td>2 · Knowledge Catalog → Unity Catalog</td><td>No native connector. A metadata export job writes JSON Lines to Cloud Storage; the glossary and its term-to-column links export to Google Sheets with an open-source utility. A short job applies them in Unity Catalog</td><td>Entries, aspects, descriptions; glossary terms and their links to columns</td><td>You own the mapping and the schedule. Decide which catalogue is the source of each definition</td></tr>
+            <tr><td>3 · Unity Catalog → Knowledge Catalog</td><td>Google's Unity Catalog connector, run by BigQuery Data Transfer Service on a schedule or on demand</td><td>Catalogs, schemas, tables, views; metric views with dimensions, measures, display names and synonyms; comments, tags, data quality, usage</td><td>"Lineage isn't supported." "Semantic tags and business glossaries aren't supported"</td></tr>
+          </table>
+        </div>
+        <div class="note">A pattern that avoids drift: keep Knowledge Catalog as the enterprise catalogue on the Google side, and build in Unity Catalog the semantics Genie uses (comments, metric views, synonyms). Seed the POC once from the glossary (flow 2), then let flow 3 publish the metric views back, so people in Google Cloud see the same definitions. Give each definition one owner and one home.</div>
+        <div class="note">Beyond metadata, the two platforms can share data too. Iceberg tables in Google Cloud Lakehouse can be mounted in Unity Catalog through catalog federation, and BigQuery can read Unity Catalog managed tables without a copy.</div>
+        <div class="refs">
+          <div class="t-label">References</div>
+          <a href="https://docs.cloud.google.com/bigquery/docs/use-knowledge-catalog" target="_blank" rel="noopener">Knowledge Catalog with BigQuery</a>
+          <a href="https://docs.cloud.google.com/knowledge-catalog/docs/transition-dataplex-universal-catalog" target="_blank" rel="noopener">From Dataplex Universal Catalog</a>
+          <a href="https://docs.cloud.google.com/knowledge-catalog/docs/export-metadata" target="_blank" rel="noopener">Export metadata</a>
+          <a href="https://docs.cloud.google.com/knowledge-catalog/docs/import-export-glossaries-entrylinks-overview" target="_blank" rel="noopener">Import and export glossaries</a>
+          <a href="https://docs.cloud.google.com/knowledge-catalog/docs/databricks-unity-transfer" target="_blank" rel="noopener">Import from Unity Catalog</a>
+          <a href="https://docs.databricks.com/gcp/en/query-federation/catalog-federation" target="_blank" rel="noopener">Catalog federation</a>
+          <a href="https://www.databricks.com/blog/advancing-catalog-interoperability-unity-catalog-and-google-clouds-borderless-lakehouse" target="_blank" rel="noopener">Unity Catalog and Google Cloud Lakehouse</a>
+        </div>
+      </div>
+      <button class="toggle" aria-expanded="false"><span class="chev">▼</span> Flow 2 in practice: from a Knowledge Catalog export to Unity Catalog</button>
+      <div class="panel"><div class="panel-in">
+        <ol class="steps">
+          <li>In Google Cloud, run a metadata export job (<code>metadataJobs.create</code>, type <code>EXPORT</code>) scoped to the POC project or entry group. It writes JSON Lines files to a Cloud Storage bucket. Export the glossary and its term-to-column links with the Sheets utility.</li>
+          <li>In Databricks, give Unity Catalog read access to the bucket through an external location, then read the files with <code>read_files</code>.</li>
+          <li>Map each item to its place: descriptions to comments, glossary terms linked to a column to synonyms on the metric view field, business rules to the Genie agent's instructions, and wider concepts to Pages.</li>
+          <li>Run it once to seed the POC. In production, schedule it as a job, or retire it once Unity Catalog becomes the home of these definitions.</li>
+        </ol>
+        <pre class="code-block"><span class="c">-- 1. look at the export (JSON Lines, one entry per line)</span>
+SELECT *
+FROM read_files('gs://&lt;export-bucket&gt;/&lt;prefix&gt;/', format =&gt; 'json')
+LIMIT 20;
+
+<span class="c">-- 2. apply what you keep</span>
+COMMENT ON TABLE poc.gold.order_lines IS '&lt;description from the export&gt;';
+ALTER TABLE poc.gold.order_lines
+  ALTER COLUMN return_status COMMENT '&lt;description from the export&gt;';</pre>
+        <div class="note">The export follows the same format as Google's metadata import file, with descriptions in each entry's <code>entrySource</code> and business context in its <code>aspects</code>. Each file holds up to 1,000,000 entries, and the bucket must be in the same location and VPC Service Controls perimeter as the export job.</div>
+      </div></div>
+    </article>
+  </section>
+
+  <section class="block" id="serve">
+    <article class="card">
+      <div class="card-head">
+        <span class="num-badge alt">4</span>
         <div><h3>Serve: the same figure everywhere</h3><p class="tagline">Every tool reads the same metric view, under each user's own permissions</p></div>
       </div>
       <div class="card-text">
@@ -529,7 +616,7 @@ GROUP BY ALL;</pre>
   <section class="block" id="cost">
     <article class="card">
       <div class="card-head">
-        <span class="num-badge alt">4</span>
+        <span class="num-badge alt">5</span>
         <div><h3>Cost: count both sides of the bill</h3><p class="tagline">Federation is billed by Databricks and by Google. Measure both during the POC</p></div>
       </div>
       <div class="card-text">
@@ -603,25 +690,25 @@ GROUP BY day ORDER BY day DESC;</pre>
     <article class="card">
       <div class="card-head">
         <span class="num-badge">Plan</span>
-        <div><h3>Four steps, about three weeks</h3><p class="tagline">Preparation comes first, so the time together is spent on your data</p></div>
+        <div><h3>Preparation, then about five days together</h3><p class="tagline">Your team prepares the environment first, so the days together are spent on your data</p></div>
       </div>
       <div class="card-text">
         <div class="tiles tiles-4">
-          <div class="tile"><div class="n">Week 0</div><div class="who">Workspace created, BigQuery connected, POC tables in Unity Catalog</div></div>
-          <div class="tile"><div class="n">Week 1</div><div class="who">Check-up, then the first metric views</div></div>
-          <div class="tile"><div class="n">Week 2</div><div class="who">Workshop: build the Genie agent on your data</div></div>
-          <div class="tile"><div class="n">Week 3</div><div class="who">Sessions with business users</div></div>
+          <div class="tile"><div class="n">Before</div><div class="who">Workspace created, BigQuery connected, POC tables in Unity Catalog</div></div>
+          <div class="tile"><div class="n">Day 1</div><div class="who">Check-up, then the first metric views</div></div>
+          <div class="tile"><div class="n">Days 2–3</div><div class="who">Workshop: build the Genie agent on your data</div></div>
+          <div class="tile"><div class="n">Days 4–5</div><div class="who">Sessions with business users</div></div>
         </div>
         <div class="tbl-wrap" style="margin-top:16px">
           <table class="cov">
             <tr><th>Criterion</th><th>Test</th><th>Figure to record</th><th>When</th></tr>
-            <tr><td>BigQuery reachable, governed</td><td><a href="#t-connect">01</a> Connect and query in place</td><td>Time from subscription to first query</td><td>Week 0</td></tr>
-            <tr><td>Federation or copy</td><td><a href="#t-compare">02</a> Same queries, both paths</td><td>Response time, DBUs, BigQuery bytes</td><td>Week 1</td></tr>
-            <tr><td>Shared business definitions</td><td><a href="#t-define">03</a> Metric views for one domain</td><td>Same figure in 4 tools; hours per extra KPI</td><td>Week 1</td></tr>
-            <tr><td>Ease of use, correct answers</td><td><a href="#t-genie">04</a> Genie for business users</td><td>% of test questions right first time</td><td>Week 2</td></tr>
-            <tr><td>Detailed analysis, alerting</td><td><a href="#t-returns">05</a> Drill-downs and an alert</td><td>Questions answered that weren't before</td><td>Weeks 2–3</td></tr>
-            <tr><td>Access control</td><td><a href="#t-access">06</a> Groups, filters, sign-in</td><td>Two users, two correct results</td><td>Weeks 2–3</td></tr>
-            <tr><td>Credible production cost</td><td><a href="#t-cost">07</a> Measure and extrapolate</td><td>Monthly cost per path, both bills</td><td>After week 3</td></tr>
+            <tr><td>BigQuery reachable, governed</td><td><a href="#t-connect">01</a> Connect and query in place</td><td>Time from subscription to first query</td><td>Before day 1</td></tr>
+            <tr><td>Federation or copy</td><td><a href="#t-compare">02</a> Same queries, both paths</td><td>Response time, DBUs, BigQuery bytes</td><td>Day 1</td></tr>
+            <tr><td>Shared business definitions</td><td><a href="#t-define">03</a> Metric views for one domain</td><td>Same figure in 4 tools; hours per extra KPI</td><td>Day 1</td></tr>
+            <tr><td>Ease of use, correct answers</td><td><a href="#t-genie">04</a> Genie for business users</td><td>% of test questions right first time</td><td>Days 2–3</td></tr>
+            <tr><td>Detailed analysis, alerting</td><td><a href="#t-returns">05</a> Drill-downs and an alert</td><td>Questions answered that weren't before</td><td>Days 2–5</td></tr>
+            <tr><td>Access control</td><td><a href="#t-access">06</a> Groups, filters, sign-in</td><td>Two users, two correct results</td><td>Days 2–5</td></tr>
+            <tr><td>Credible production cost</td><td><a href="#t-cost">07</a> Measure and extrapolate</td><td>Monthly cost per path, both bills</td><td>After day 5</td></tr>
           </table>
         </div>
       </div>
@@ -633,7 +720,7 @@ GROUP BY day ORDER BY day DESC;</pre>
     <article class="card">
       <div class="card-head">
         <span class="num-badge">01</span>
-        <div><h3>Connect and query in place</h3><p class="tagline">From subscription to a first federated query, in week 0</p></div>
+        <div><h3>Connect and query in place</h3><p class="tagline">From subscription to a first federated query, before day 1</p></div>
       </div>
       <div class="card-text">
         <ol class="steps">
@@ -699,6 +786,7 @@ GROUP BY ALL;</pre>
           <li>Add or AI-draft descriptions on the POC tables and columns, in your users' language, including what each status code means.</li>
           <li>Create a metric view for the domain (<a href="#define">decision 2</a>), with display names and synonyms in your users' words.</li>
           <li>Query the same measure from the SQL editor, an AI/BI dashboard, your BI tool and Excel.</li>
+          <li>If you use Knowledge Catalog, seed the POC from it: check that BigQuery descriptions arrive through federation, and load the domain's glossary terms as comments and synonyms (<a href="#kc">Knowledge Catalog</a>).</li>
           <li>Model two or three more KPIs from your catalogue, and time how long each takes.</li>
         </ol>
         <div class="benefit" style="margin-top:14px"><span class="lbl">Result:</span> the same figure in every tool, and an estimate of the effort to model your full KPI catalogue.</div>
@@ -876,6 +964,7 @@ ALTER TABLE poc.gold.order_lines
         <li><span>Service account key:</span> organisation policy may block key creation. Check before the POC starts.</li>
         <li><span>Metric views, row filters, masks and lineage on foreign tables</span> aren't documented. Test 02 checks them, or apply them to copies.</li>
         <li><span>Joins between metric views in SQL</span> are in Beta.</li>
+        <li><span>Knowledge Catalog:</span> whether descriptions edited only in Knowledge Catalog (rather than on the BigQuery table) reach Unity Catalog through federation isn't documented. Google's docs don't state a release status for the Unity Catalog connector or the glossary export utility.</li>
         <li><span>Genie in other languages:</span> answers can occasionally come back partly in English. Metadata in your users' language and a language instruction limit this; the benchmark measures it.</li>
         <li><span>Credits:</span> Google Cloud credits and discounts don't apply to Databricks serverless usage.</li>
       </ul>
@@ -885,9 +974,9 @@ ALTER TABLE poc.gold.order_lines
 
 <footer>
   <div class="foot-cta">
-    <div class="foot-logo"><span class="nav-dot"></span> Databricks · <span data-cfg="customer">Your company</span></div>
+    <div class="foot-logo"><span class="nav-dot"></span> Databricks<span class="cust"> · <span data-cfg="customer">Your company</span></span></div>
     <p>Questions on any of these points? The Databricks team can walk through them on your own data.</p>
-    <p class="small">For information. Table and column names in the examples are placeholders. Links point to the official Databricks documentation (Google Cloud variant), as of December 2026.</p>
+    <p class="small">For information. Table and column names in the examples are placeholders. Links point to the official Databricks documentation (Google Cloud variant) and Google Cloud documentation, as of December 2026.</p>
   </div>
 </footer>
 
@@ -896,7 +985,8 @@ ALTER TABLE poc.gold.order_lines
   var q = new URLSearchParams(location.search);
   Object.keys(CFG).forEach(function(k){ if (q.get(k)) CFG[k] = q.get(k); });
   document.querySelectorAll('[data-cfg]').forEach(function(el){ el.textContent = CFG[el.dataset.cfg]; });
-  document.title = 'Databricks for ' + CFG.customer + ' — BigQuery';
+  if (!q.get('customer')) document.querySelectorAll('.cust').forEach(function(el){ el.remove(); });
+  document.title = q.get('customer') ? 'Databricks for ' + CFG.customer + ' — BigQuery' : 'Databricks — BigQuery';
 
   function setPanel(btn, open){
     var panel = btn.nextElementSibling;
